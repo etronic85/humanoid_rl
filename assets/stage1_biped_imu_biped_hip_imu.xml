@@ -1,0 +1,130 @@
+<mujoco model="biped_hip_imu">
+  <compiler angle="radian" autolimits="true"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" iterations="50" solver="Newton"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0.05 0.08 0.12" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.28 0.35" rgb2="0.12 0.18 0.24"
+             markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.15"/>
+    <material name="pelvis_mat" rgba="0.20 0.45 0.75 1"/>
+    <material name="thigh_mat" rgba="0.85 0.55 0.20 1"/>
+    <material name="shin_mat" rgba="0.30 0.70 0.45 1"/>
+    <material name="foot_mat" rgba="0.22 0.22 0.25 1"/>
+  </asset>
+
+  <default>
+    <joint armature="0.002" damping="0.15" limited="true"/>
+    <geom contype="1" conaffinity="1" condim="4" friction="1.5 0.05 0.005" solref="0.01 1" solimp="0.9 0.95 0.001"/>
+    <position kp="25.0" kv="1.2" forcerange="-1.1 1.1"/>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="5 5 0.1" material="groundplane"
+          contype="1" conaffinity="1" condim="4" friction="1.5 0.05 0.005" solref="0.01 1"/>
+
+    <!-- Pelvis / Hip base at nominal crouch height (feet flat at z = 0.000 m) -->
+    <body name="pelvis" pos="0 0 0.311787">
+      <freejoint name="root"/>
+      <inertial pos="0 0 0" mass="0.38" diaginertia="0.00075 0.00045 0.00085"/>
+      <geom name="pelvis_geom" type="box" size="0.045 0.065 0.025" material="pelvis_mat"
+            contype="1" conaffinity="1"/>
+      <site name="imu_site" pos="0 0 0" size="0.012" rgba="1 0.2 0.2 1"/>
+
+      <!-- ==================== LEFT LEG ==================== -->
+      <body name="left_thigh" pos="0 0.060 -0.020">
+        <joint name="left_hip_pitch" type="hinge" axis="0 1 0" range="-1.2217 0.8727"/>
+        <inertial pos="0 0 -0.070" mass="0.18" diaginertia="0.00032 0.00032 0.00005"/>
+        <geom name="left_thigh_geom" type="capsule" fromto="0 0 0 0 0 -0.14" size="0.016"
+              material="thigh_mat" contype="1" conaffinity="1"/>
+
+        <body name="left_shin" pos="0 0 -0.14">
+          <joint name="left_knee_pitch" type="hinge" axis="0 1 0" range="0.0 1.9199"/>
+          <inertial pos="0 0 -0.070" mass="0.14" diaginertia="0.00025 0.00025 0.00004"/>
+          <geom name="left_shin_geom" type="capsule" fromto="0 0 0 0 0 -0.14" size="0.014"
+                material="shin_mat" contype="1" conaffinity="1"/>
+
+          <body name="left_foot" pos="0 0 -0.14">
+            <joint name="left_ankle_pitch" type="hinge" axis="0 1 0" range="-0.8727 0.8727"/>
+            <inertial pos="0.015 0 -0.015" mass="0.09" diaginertia="0.00004 0.00010 0.00012"/>
+            <geom name="left_foot_geom" type="box" pos="0.015 0 -0.015" size="0.055 0.032 0.010"
+                  material="foot_mat" contype="1" conaffinity="1" condim="4"
+                  friction="1.5 0.05 0.005" solref="0.01 1"/>
+            <site name="left_foot_site" pos="0.015 0 -0.025" size="0.005" rgba="0.1 1 0.1 0.8"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- ==================== RIGHT LEG ==================== -->
+      <body name="right_thigh" pos="0 -0.060 -0.020">
+        <joint name="right_hip_pitch" type="hinge" axis="0 1 0" range="-1.2217 0.8727"/>
+        <inertial pos="0 0 -0.070" mass="0.18" diaginertia="0.00032 0.00032 0.00005"/>
+        <geom name="right_thigh_geom" type="capsule" fromto="0 0 0 0 0 -0.14" size="0.016"
+              material="thigh_mat" contype="1" conaffinity="1"/>
+
+        <body name="right_shin" pos="0 0 -0.14">
+          <joint name="right_knee_pitch" type="hinge" axis="0 1 0" range="0.0 1.9199"/>
+          <inertial pos="0 0 -0.070" mass="0.14" diaginertia="0.00025 0.00025 0.00004"/>
+          <geom name="right_shin_geom" type="capsule" fromto="0 0 0 0 0 -0.14" size="0.014"
+                material="shin_mat" contype="1" conaffinity="1"/>
+
+          <body name="right_foot" pos="0 0 -0.14">
+            <joint name="right_ankle_pitch" type="hinge" axis="0 1 0" range="-0.8727 0.8727"/>
+            <inertial pos="0.015 0 -0.015" mass="0.09" diaginertia="0.00004 0.00010 0.00012"/>
+            <geom name="right_foot_geom" type="box" pos="0.015 0 -0.015" size="0.055 0.032 0.010"
+                  material="foot_mat" contype="1" conaffinity="1" condim="4"
+                  friction="1.5 0.05 0.005" solref="0.01 1"/>
+            <site name="right_foot_site" pos="0.015 0 -0.025" size="0.005" rgba="0.1 1 0.1 0.8"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="left_hip_act" joint="left_hip_pitch" ctrlrange="-1.2217 0.8727"/>
+    <position name="left_knee_act" joint="left_knee_pitch" ctrlrange="0.0 1.9199"/>
+    <position name="left_ankle_act" joint="left_ankle_pitch" ctrlrange="-0.8727 0.8727"/>
+    <position name="right_hip_act" joint="right_hip_pitch" ctrlrange="-1.2217 0.8727"/>
+    <position name="right_knee_act" joint="right_knee_pitch" ctrlrange="0.0 1.9199"/>
+    <position name="right_ankle_act" joint="right_ankle_pitch" ctrlrange="-0.8727 0.8727"/>
+  </actuator>
+
+  <sensor>
+    <!-- IMU on pelvis -->
+    <accelerometer name="imu_acc" site="imu_site"/>
+    <gyro name="imu_gyro" site="imu_site"/>
+    <framequat name="imu_quat" objtype="site" objname="imu_site"/>
+
+    <!-- Joint position sensors -->
+    <jointpos name="left_hip_pos" joint="left_hip_pitch"/>
+    <jointpos name="left_knee_pos" joint="left_knee_pitch"/>
+    <jointpos name="left_ankle_pos" joint="left_ankle_pitch"/>
+    <jointpos name="right_hip_pos" joint="right_hip_pitch"/>
+    <jointpos name="right_knee_pos" joint="right_knee_pitch"/>
+    <jointpos name="right_ankle_pos" joint="right_ankle_pitch"/>
+
+    <!-- Joint velocity sensors -->
+    <jointvel name="left_hip_vel" joint="left_hip_pitch"/>
+    <jointvel name="left_knee_vel" joint="left_knee_pitch"/>
+    <jointvel name="left_ankle_vel" joint="left_ankle_pitch"/>
+    <jointvel name="right_hip_vel" joint="right_hip_pitch"/>
+    <jointvel name="right_knee_vel" joint="right_knee_pitch"/>
+    <jointvel name="right_ankle_vel" joint="right_ankle_pitch"/>
+  </sensor>
+
+  <keyframe>
+    <!-- Nominal crouch: hip = -20 deg (-0.349066), knee = +35 deg (+0.610865), ankle = -15 deg (-0.261799) -->
+    <key name="nominal"
+         qpos="0 0 0.311787 1 0 0 0 -0.349066 0.610865 -0.261799 -0.349066 0.610865 -0.261799"
+         ctrl="-0.349066 0.610865 -0.261799 -0.349066 0.610865 -0.261799"/>
+  </keyframe>
+</mujoco>

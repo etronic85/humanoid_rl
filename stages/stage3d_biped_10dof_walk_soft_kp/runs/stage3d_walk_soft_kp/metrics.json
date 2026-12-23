@@ -1,0 +1,41 @@
+{
+  "mode": "ppo_deterministic",
+  "model_path": "/home/macevedo/humanoid_rl/stage3d_biped_10dof_walk_soft_kp/runs/stage3d_walk_soft_kp/models/best_model.zip",
+  "torque_limit_nm": 1.1,
+  "gait_freq_hz": 1.0,
+  "survival": {
+    "completed_10s": true,
+    "status": "OK",
+    "steps_completed": 500,
+    "duration_s": 10.0,
+    "total_reward": 2373.43
+  },
+  "progress": {
+    "distance_x_m": 1.2317,
+    "lateral_drift_y_m": 0.0,
+    "mean_vx_mps": 0.1234,
+    "target_vx_mps": 0.15
+  },
+  "stability": {
+    "pelvis_z_mean_m": 0.2894,
+    "pelvis_z_min_m": 0.2798,
+    "roll_abs_mean_deg": 1.572,
+    "roll_abs_max_deg": 4.745,
+    "pitch_abs_mean_deg": 1.809,
+    "pitch_abs_max_deg": 6.364
+  },
+  "gait_contact": {
+    "left_foot_z_max_cm": 3.382,
+    "right_foot_z_max_cm": 1.796,
+    "double_support_pct": 35.0,
+    "single_support_pct": 65.0,
+    "flight_pct": 0.0,
+    "mean_contact_slip_mps": 0.0186
+  },
+  "actuators": {
+    "torque_rms_nm": 0.3453,
+    "torque_peak_nm": 1.1,
+    "torque_saturation_pct": 4.4,
+    "action_smoothness_mean_abs_delta": 0.1946
+  }
+}

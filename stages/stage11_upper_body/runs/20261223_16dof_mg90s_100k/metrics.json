@@ -1,0 +1,45 @@
+{
+  "mode": "ppo_deterministic",
+  "model_path": "/home/macevedo/Robots2027/humanoid_rl/stages/stage11_upper_body/runs/20261223_16dof_mg90s_100k/models/best_model.zip",
+  "xml_path": "/home/macevedo/Robots2027/humanoid_rl/assets/biped_16dof_stage11.xml",
+  "kp": 8.4,
+  "kv": 0.55,
+  "action_scale_rad": 0.15,
+  "torque_limit_nm": 1.1,
+  "gait_freq_hz": 1.0,
+  "survival": {
+    "completed_10s": true,
+    "status": "OK",
+    "steps_completed": 500,
+    "duration_s": 10.0,
+    "total_reward": 2524.6
+  },
+  "progress": {
+    "distance_x_m": 1.4627,
+    "lateral_drift_y_m": 0.0,
+    "mean_vx_mps": 0.1466,
+    "target_vx_mps": 0.15
+  },
+  "stability": {
+    "pelvis_z_mean_m": 0.2912,
+    "pelvis_z_min_m": 0.2816,
+    "roll_abs_mean_deg": 1.059,
+    "roll_abs_max_deg": 1.953,
+    "pitch_abs_mean_deg": 1.267,
+    "pitch_abs_max_deg": 3.003
+  },
+  "gait_contact": {
+    "left_foot_z_max_cm": 3.785,
+    "right_foot_z_max_cm": 3.707,
+    "double_support_pct": 24.8,
+    "single_support_pct": 75.2,
+    "flight_pct": 0.0,
+    "mean_contact_slip_mps": 0.009
+  },
+  "actuators": {
+    "torque_rms_nm": 0.3169,
+    "torque_peak_nm": 1.1,
+    "torque_saturation_pct": 3.2,
+    "action_smoothness_mean_abs_delta": 0.0931
+  }
+}

@@ -1,0 +1,2 @@
+status,steps,return,dist_x_m,drift_y_m,vx_mean_mps,pelvis_z_mean_m,pelvis_z_min_m,roll_mean_deg,roll_max_deg,pitch_mean_deg,pitch_max_deg,clearance_max_l_cm,clearance_max_r_cm,flight_pct,slip_mean_mps,mg996r_torque_rms_nm,mg996r_torque_max_nm,mg996r_sat_pct,sg92r_torque_rms_nm,sg92r_torque_max_nm,sg92r_sat_pct,smoothness_da
+OK,500,1956.01,0.0,0.0,0.01,0.264,0.254,4.5,9.62,2.99,6.94,1.85,0.92,0.0,0.0119,0.353,0.7,7.66,0.067,0.18,5.87,0.0366

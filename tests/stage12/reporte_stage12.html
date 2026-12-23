@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Stage 12 Push-DR vs Stage 11</title>
+<style>
+body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 24px; }
+.cards { display: flex; gap: 16px; margin: 16px 0 24px; flex-wrap: wrap; }
+.card { background: #1e293b; padding: 14px 20px; border-radius: 10px; min-width: 180px; }
+.card .v { font-size: 24px; font-weight: 700; color: #38bdf8; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; background: #1e293b; border-radius: 8px; overflow: hidden; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #334155; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { background: #0b1220; color: #94a3b8; }
+.ok { background: #166534; color: #dcfce7; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+.fail { background: #991b1b; color: #fee2e2; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+</style></head><body>
+<h1>Comparativa Sim-to-Real: Stage 11 vs Stage 12 (Push + Domain Randomization)</h1>
+<div class="cards">
+  <div class="card"><div>Stage 11 (sin DR)</div><div class="v">9 / 15</div></div>
+  <div class="card"><div>Stage 12 (Push + DR)</div><div class="v" style="color:#22c55e">10 / 15</div></div>
+  <div class="card"><div>Robot</div><div class="v" style="font-size:15px">16 GDL + Braceo CPG</div></div>
+</div>
+<table>
+<thead><tr>
+<th>Escenario</th><th>Stage 11</th><th>Stage 12</th><th>Recup. Push</th>
+<th>|Roll| máx</th><th>|Pitch| máx</th><th>vx (m/s)</th><th>Dist X</th><th>Deriva Y</th>
+<th>Torque RMS</th><th>Sat %</th><th>|Δa|</th>
+</tr></thead>
+<tbody><tr><td><b>Baseline (sin perturbaciones)</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>2.4°</td><td>3.84°</td><td>0.153</td><td>0.0 m</td><td>0.0 m</td><td>0.41 N·m</td><td>0.78%</td><td>0.0968</td></tr><tr><td><b>Empujón lateral ±2 N</b></td><td><span class="fail">CAÍDA</span> (302)</td><td><span class="ok">OK</span> (500/500)</td><td>0.14 s</td><td>6.64°</td><td>4.99°</td><td>0.151</td><td>0.0 m</td><td>0.0 m</td><td>0.417 N·m</td><td>1.3%</td><td>0.0998</td></tr><tr><td><b>Empujón lateral ±4 N</b></td><td><span class="fail">CAÍDA</span> (136)</td><td><span class="fail">CAÍDA</span> (136/500)</td><td>0.01 s</td><td>20.98°</td><td>40.73°</td><td>0.189</td><td>0.0 m</td><td>0.0 m</td><td>0.461 N·m</td><td>3.46%</td><td>0.099</td></tr><tr><td><b>Empujón lateral ±6 N</b></td><td><span class="fail">CAÍDA</span> (139)</td><td><span class="fail">CAÍDA</span> (134/500)</td><td>0.51 s</td><td>22.39°</td><td>43.82°</td><td>0.198</td><td>0.0 m</td><td>0.0 m</td><td>0.435 N·m</td><td>1.72%</td><td>0.1028</td></tr><tr><td><b>Empujón frontal/trasero ±2 N</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>0.01 s</td><td>2.61°</td><td>3.93°</td><td>0.154</td><td>0.0 m</td><td>0.0 m</td><td>0.415 N·m</td><td>1.12%</td><td>0.0987</td></tr><tr><td><b>Empujón frontal/trasero ±4 N</b></td><td><span class="fail">CAÍDA</span> (129)</td><td><span class="fail">CAÍDA</span> (129/500)</td><td>0.41 s</td><td>2.46°</td><td>41.15°</td><td>0.232</td><td>0.0 m</td><td>0.0 m</td><td>0.438 N·m</td><td>1.32%</td><td>0.0965</td></tr><tr><td><b>Empujón frontal/trasero ±6 N</b></td><td><span class="fail">CAÍDA</span> (121)</td><td><span class="fail">CAÍDA</span> (121/500)</td><td>0.25 s</td><td>2.38°</td><td>44.39°</td><td>0.251</td><td>0.0 m</td><td>0.0 m</td><td>0.428 N·m</td><td>1.57%</td><td>0.0979</td></tr><tr><td><b>Fricción piso 0.4 (liso)</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>2.4°</td><td>3.84°</td><td>0.153</td><td>0.0 m</td><td>0.0 m</td><td>0.41 N·m</td><td>0.78%</td><td>0.0968</td></tr><tr><td><b>Fricción piso 0.6</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>2.4°</td><td>3.84°</td><td>0.153</td><td>0.0 m</td><td>0.0 m</td><td>0.41 N·m</td><td>0.78%</td><td>0.0968</td></tr><tr><td><b>Fricción piso 1.2 (goma)</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>2.4°</td><td>3.84°</td><td>0.153</td><td>0.0 m</td><td>0.0 m</td><td>0.41 N·m</td><td>0.78%</td><td>0.0968</td></tr><tr><td><b>Ruido IMU ±0.5°</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>2.41°</td><td>3.85°</td><td>0.153</td><td>0.0 m</td><td>0.0 m</td><td>0.41 N·m</td><td>0.86%</td><td>0.0971</td></tr><tr><td><b>Ruido IMU ±1.0°</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>2.44°</td><td>3.87°</td><td>0.153</td><td>0.0 m</td><td>0.0 m</td><td>0.41 N·m</td><td>0.84%</td><td>0.0976</td></tr><tr><td><b>Latencia obs 1 paso (20 ms)</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>1.94°</td><td>5.04°</td><td>0.135</td><td>0.0 m</td><td>0.0 m</td><td>0.413 N·m</td><td>0.62%</td><td>0.1015</td></tr><tr><td><b>Latencia obs 2 pasos (40 ms)</b></td><td><span class="fail">CAÍDA</span> (63)</td><td><span class="fail">CAÍDA</span> (86/500)</td><td>—</td><td>5.96°</td><td>43.96°</td><td>0.205</td><td>0.0 m</td><td>0.0 m</td><td>0.474 N·m</td><td>8.95%</td><td>0.1015</td></tr><tr><td><b>Variación kp ±15% servos</b></td><td><span class="ok">OK</span> (500)</td><td><span class="ok">OK</span> (500/500)</td><td>—</td><td>2.14°</td><td>3.45°</td><td>0.157</td><td>0.0 m</td><td>0.0 m</td><td>0.412 N·m</td><td>1.02%</td><td>0.0961</td></tr></tbody>
+</table></body></html>

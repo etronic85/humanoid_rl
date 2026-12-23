@@ -1,0 +1,41 @@
+{
+  "mode": "ppo_deterministic",
+  "model_path": "/home/macevedo/humanoid_rl/stage3_biped_10dof_walk/runs/stage3_walk_cpg_250k/best_model.zip",
+  "torque_limit_nm": 1.1,
+  "gait_freq_hz": 1.0,
+  "survival": {
+    "completed_10s": true,
+    "status": "OK",
+    "steps_completed": 500,
+    "duration_s": 10.0,
+    "total_reward": 2327.85
+  },
+  "progress": {
+    "distance_x_m": 1.3776,
+    "lateral_drift_y_m": 0.0,
+    "mean_vx_mps": 0.1386,
+    "target_vx_mps": 0.15
+  },
+  "stability": {
+    "pelvis_z_mean_m": 0.2923,
+    "pelvis_z_min_m": 0.2779,
+    "roll_abs_mean_deg": 4.25,
+    "roll_abs_max_deg": 16.397,
+    "pitch_abs_mean_deg": 2.694,
+    "pitch_abs_max_deg": 9.752
+  },
+  "gait_contact": {
+    "left_foot_z_max_cm": 4.794,
+    "right_foot_z_max_cm": 6.598,
+    "double_support_pct": 18.0,
+    "single_support_pct": 77.4,
+    "flight_pct": 4.6,
+    "mean_contact_slip_mps": 0.032
+  },
+  "actuators": {
+    "torque_rms_nm": 0.4964,
+    "torque_peak_nm": 1.1,
+    "torque_saturation_pct": 49.2,
+    "action_smoothness_mean_abs_delta": 0.3407
+  }
+}

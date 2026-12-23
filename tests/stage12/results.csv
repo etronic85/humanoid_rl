@@ -1,0 +1,16 @@
+id,group,label,steps,fell,status,recovery_mean_s,roll_mean_deg,roll_max_deg,pitch_mean_deg,pitch_max_deg,vx_mean,dist_x,drift_y,slip_mean,flight_pct,torque_rms,sat_pct,smoothness_da
+01_baseline,Baseline,Baseline (sin perturbaciones),500,False,OK,,1.23,2.4,1.31,3.84,0.153,0.0,0.0,0.0146,0.0,0.41,0.78,0.0968
+02_push_lat_2N,Push Lateral,Empujón lateral ±2 N,500,False,OK,0.143,1.51,6.64,1.39,4.99,0.151,0.0,0.0,0.0158,0.0,0.417,1.3,0.0998
+03_push_lat_4N,Push Lateral,Empujón lateral ±4 N,136,True,CAÍDA,0.01,3.4,20.98,4.75,40.73,0.189,0.0,0.0,0.0264,0.0,0.461,3.46,0.099
+04_push_lat_6N,Push Lateral,Empujón lateral ±6 N,134,True,CAÍDA,0.51,3.91,22.39,5.66,43.82,0.198,0.0,0.0,0.0225,0.0,0.435,1.72,0.1028
+05_push_fb_2N,Push Frontal/Trasero,Empujón frontal/trasero ±2 N,500,False,OK,0.01,1.26,2.61,1.47,3.93,0.154,0.0,0.0,0.0146,0.0,0.415,1.12,0.0987
+06_push_fb_4N,Push Frontal/Trasero,Empujón frontal/trasero ±4 N,129,True,CAÍDA,0.41,1.04,2.46,3.62,41.15,0.232,0.0,0.0,0.0312,0.0,0.438,1.32,0.0965
+07_push_fb_6N,Push Frontal/Trasero,Empujón frontal/trasero ±6 N,121,True,CAÍDA,0.25,1.09,2.38,3.63,44.39,0.251,0.0,0.0,0.0316,0.0,0.428,1.57,0.0979
+08_friction_0.4,Fricción,Fricción piso 0.4 (liso),500,False,OK,,1.23,2.4,1.31,3.84,0.153,0.0,0.0,0.0146,0.0,0.41,0.78,0.0968
+09_friction_0.6,Fricción,Fricción piso 0.6,500,False,OK,,1.23,2.4,1.31,3.84,0.153,0.0,0.0,0.0146,0.0,0.41,0.78,0.0968
+10_friction_1.2,Fricción,Fricción piso 1.2 (goma),500,False,OK,,1.23,2.4,1.31,3.84,0.153,0.0,0.0,0.0146,0.0,0.41,0.78,0.0968
+11_imu_noise_0.5deg,IMU Ruido,Ruido IMU ±0.5°,500,False,OK,,1.24,2.41,1.32,3.85,0.153,0.0,0.0,0.0151,0.0,0.41,0.86,0.0971
+12_imu_noise_1.0deg,IMU Ruido,Ruido IMU ±1.0°,500,False,OK,,1.24,2.44,1.32,3.87,0.153,0.0,0.0,0.0151,0.0,0.41,0.84,0.0976
+13_obs_delay_1step,Latencia,Latencia obs 1 paso (20 ms),500,False,OK,,1.03,1.94,1.8,5.04,0.135,0.0,0.0,0.0144,0.0,0.413,0.62,0.1015
+14_obs_delay_2step,Latencia,Latencia obs 2 pasos (40 ms),86,True,CAÍDA,,2.29,5.96,9.69,43.96,0.205,0.0,0.0,0.0236,0.0,0.474,8.95,0.1015
+15_kp_rand_15pct,Actuadores,Variación kp ±15% servos,500,False,OK,,1.0,2.14,1.24,3.45,0.157,0.0,0.0,0.012,0.0,0.412,1.02,0.0961

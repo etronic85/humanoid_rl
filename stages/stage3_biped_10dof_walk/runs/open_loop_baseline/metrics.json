@@ -1,0 +1,41 @@
+{
+  "mode": "open_loop",
+  "model_path": null,
+  "torque_limit_nm": 1.1,
+  "gait_freq_hz": 1.0,
+  "survival": {
+    "completed_10s": true,
+    "status": "OK",
+    "steps_completed": 500,
+    "duration_s": 10.0,
+    "total_reward": 1870.35
+  },
+  "progress": {
+    "distance_x_m": 0.4056,
+    "lateral_drift_y_m": 0.0,
+    "mean_vx_mps": 0.0405,
+    "target_vx_mps": 0.15
+  },
+  "stability": {
+    "pelvis_z_mean_m": 0.2877,
+    "pelvis_z_min_m": 0.2793,
+    "roll_abs_mean_deg": 6.5,
+    "roll_abs_max_deg": 16.351,
+    "pitch_abs_mean_deg": 3.649,
+    "pitch_abs_max_deg": 11.707
+  },
+  "gait_contact": {
+    "left_foot_z_max_cm": 1.61,
+    "right_foot_z_max_cm": 1.552,
+    "double_support_pct": 43.8,
+    "single_support_pct": 56.2,
+    "flight_pct": 0.0,
+    "mean_contact_slip_mps": 0.0445
+  },
+  "actuators": {
+    "torque_rms_nm": 0.3697,
+    "torque_peak_nm": 1.1,
+    "torque_saturation_pct": 1.0,
+    "action_smoothness_mean_abs_delta": 0.0
+  }
+}
