@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Humanoid RL (16 GDL) — Resumen Técnico y Justificación de Servos</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-alt: #1a2642;
+      --border: #263554;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 60px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #13213d 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; color: #f8fafc; }
+    .subtitle { color: var(--muted); font-size: 15px; margin: 0; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 20px 0 28px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 16px 0 8px; font-size: 16px; color: #bae6fd; }
+    .alert {
+      background: rgba(239, 68, 68, 0.12);
+      border-left: 4px solid var(--red);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin: 14px 0;
+    }
+    .alert.ok {
+      background: rgba(34, 197, 94, 0.10);
+      border-left-color: var(--green);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 10px;
+      background: #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #0a101d; color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .b-blue { background: rgba(56, 189, 248, .18); color: #7dd3fc; }
+    .b-amber { background: rgba(245, 158, 11, .18); color: #fcd34d; }
+    .b-red { background: rgba(239, 68, 68, .18); color: #fca5a5; }
+    .b-green { background: rgba(34, 197, 94, .18); color: #86efac; }
+    .svg-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .caption { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+    ul { margin: 8px 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Humanoid RL (16 GDL) — Resumen de Ingeniería y Selección de Servos</h1>
+    <p class="subtitle">
+      Justificación basada en simulación física (MuJoCo + PPO) del descarte de <strong>SG90</strong> en el tren inferior y la arquitectura híbrida definitiva <strong>10× MG996R + 6× SG92R/MG90S</strong> para ESP32 + PCA9685.
+    </p>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Arquitectura Final</div>
+      <div class="val">16 GDL</div>
+      <div class="sub">10× MG996R + 6× SG92R/MG90S</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Masa / CoM</div>
+      <div class="val">1.79 kg</div>
+      <div class="sub">CoM z = 0.237 m (&lt; pelvis 0.293 m)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Pico Torque Piernas</div>
+      <div class="val" style="color:var(--red)">0.96–1.10 N·m</div>
+      <div class="sub">5.3× a 6.1× sobre el límite SG90</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Pico Torque Brazos</div>
+      <div class="val" style="color:var(--green)">0.036 N·m</div>
+      <div class="sub">Margen &gt;5× con SG92R / MG90S</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Electrónica</div>
+      <div class="val">1× PCA9685</div>
+      <div class="sub">16 canales exactos + ESP32 + IMU</div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 1: POR QUÉ NO SE PUEDEN USAR SG90 -->
+  <section>
+    <h2>1. ¿Por qué NO se pueden usar servos SG90 en el humanoide?</h2>
+    <div class="alert">
+      <strong>Conclusión física directa:</strong> Un micro-servo <strong>TowerPro SG90</strong> tiene un torque máximo de stall de <strong>0.18 N·m</strong> (~1.8 kg·cm), engranajes plásticos y ~9 g de masa. En el bípedo de <strong>1.79 kg</strong>, las piernas requieren <strong>0.316–0.465 N·m RMS</strong> y picos de <strong>0.96–1.10 N·m</strong> durante la fase de apoyo simple. El SG90 queda <strong>5 a 6 veces por debajo</strong> del par necesario.
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>3 razones técnicas de falla del SG90</h3>
+        <ul>
+          <li><strong>Colapso estático y dinámico en piernas:</strong> en postura agachada (ROBO-ONE, rodilla a 55°), sostener 1.79 kg sobre una sola pierna al dar el paso exige hasta <code>~1.0 N·m</code> en cadera, rodilla y tobillo. Con <code>0.18 N·m</code> el robot ni siquiera puede mantenerse de pie.</li>
+          <li><strong>Engranajes plásticos ante impactos:</strong> cada apoyo del pie y cada caída en pruebas reales genera picos de carga radial y axial que barren los dientes plásticos del SG90 de forma inmediata.</li>
+          <li><strong>Incluso en brazos / <code>hip_yaw</code> conviene subir a SG92R / MG90S:</strong> aunque el torque en hombros es bajo (<code>0.036 N·m</code> pico en caminata), reemplazar el SG90 por <strong>SG92R</strong> (fibra de carbono, <code>0.245 N·m</code>) o <strong>MG90S</strong> (engranajes metálicos, <code>0.22 N·m</code>) aporta resistencia a golpes con prácticamente el mismo peso (~13 g).</li>
+        </ul>
+      </div>
+
+      <!-- ESQUEMA 2: GRÁFICO DE TORQUE REQUERIDO VS CAPACIDAD -->
+      <div class="svg-box">
+        <svg viewBox="0 0 480 260" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <text x="240" y="20" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Torque Requerido (Simulación MuJoCo) vs Límite del Servo</text>
+          <!-- Grid -->
+          <line x1="65" y1="215" x2="455" y2="215" stroke="#475569" stroke-width="1"/>
+          <line x1="65" y1="45" x2="65" y2="215" stroke="#475569" stroke-width="1"/>
+          <!-- Y scale: 0 to 1.2 N*m -> y = 215 - (val/1.2)*160 -->
+          <text x="58" y="218" text-anchor="end" fill="#94a3b8" font-size="10">0.0</text>
+          <text x="58" y="165" text-anchor="end" fill="#94a3b8" font-size="10">0.4</text>
+          <text x="58" y="111" text-anchor="end" fill="#94a3b8" font-size="10">0.8</text>
+          <text x="58" y="58" text-anchor="end" fill="#94a3b8" font-size="10">1.2 N·m</text>
+
+          <!-- Red dashed line: SG90 limit 0.18 N*m -> y = 215 - 24 = 191 -->
+          <line x1="65" y1="191" x2="455" y2="191" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="452" y="186" text-anchor="end" fill="#fca5a5" font-size="10" font-weight="700">Límite SG90 (0.18 N·m)</text>
+
+          <!-- Blue dashed line: MG996R real limit 1.10 N*m -> y = 215 - 146.7 = 68.3 -->
+          <line x1="65" y1="68" x2="455" y2="68" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="452" y="63" text-anchor="end" fill="#7dd3fc" font-size="10">Límite MG996R (1.10 N·m)</text>
+
+          <!-- Bar 1: Piernas RMS 0.334 -->
+          <rect x="95" y="170.5" width="58" height="44.5" fill="#38bdf8" rx="4"/>
+          <text x="124" y="165" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">0.33 N·m</text>
+          <text x="124" y="232" text-anchor="middle" fill="#cbd5e1" font-size="10">Piernas RMS</text>
+
+          <!-- Bar 2: Piernas Pico 1.10 -->
+          <rect x="190" y="68.3" width="58" height="146.7" fill="#ef4444" rx="4"/>
+          <text x="219" y="62" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">1.10 N·m</text>
+          <text x="219" y="232" text-anchor="middle" fill="#cbd5e1" font-size="10">Piernas Pico</text>
+
+          <!-- Bar 3: Brazos Pico 0.036 -->
+          <rect x="285" y="210" width="58" height="5" fill="#22c55e" rx="2"/>
+          <text x="314" y="204" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">0.036 N·m</text>
+          <text x="314" y="232" text-anchor="middle" fill="#cbd5e1" font-size="10">Brazos Pico</text>
+
+          <!-- Bar 4: Hip Yaw SG92R RMS 0.067 -->
+          <rect x="375" y="206" width="58" height="9" fill="#f59e0b" rx="2"/>
+          <text x="404" y="200" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">0.067 N·m</text>
+          <text x="404" y="232" text-anchor="middle" fill="#cbd5e1" font-size="10">SG92R RMS</text>
+        </svg>
+        <div class="caption">Las piernas superan el límite del SG90 (línea roja) incluso en torque RMS promedio. En brazos y <code>hip_yaw</code>, los micro-servos trabajan con amplio margen.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: ESQUEMAS DE ARQUITECTURA MECÁNICA Y ELECTRÓNICA -->
+  <section>
+    <h2>2. Esquema Anatómico de Actuadores (16 GDL) y Arquitectura Electrónica</h2>
+    <div class="grid-2">
+      <!-- ESQUEMA 1: MAPA ANATÓMICO -->
+      <div class="svg-box">
+        <svg viewBox="0 0 420 380" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <text x="210" y="20" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Distribución de Servos y Centro de Gravedad (CoM)</text>
+
+          <!-- Torso -->
+          <rect x="160" y="55" width="100" height="75" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+          <text x="210" y="76" text-anchor="middle" fill="#94a3b8" font-size="10">Estructura Torso</text>
+          <!-- Battery + ESP32 low -->
+          <rect x="168" y="92" width="84" height="32" rx="5" fill="#0f172a" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="210" y="112" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Batería + ESP32</text>
+
+          <!-- Pelvis -->
+          <rect x="155" y="136" width="110" height="28" rx="6" fill="#1d4ed8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+          <text x="210" y="154" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="700">Pelvis (z = 0.293 m)</text>
+
+          <!-- CoM Marker -->
+          <circle cx="210" cy="182" r="7" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="224" y="186" fill="#fca5a5" font-size="10" font-weight="700">CoM z = 0.237 m</text>
+
+          <!-- Left & Right Arms (SG92R / MG90S) -->
+          <line x1="152" y1="74" x2="115" y2="155" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+          <line x1="268" y1="74" x2="305" y2="155" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="152" cy="74" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="268" cy="74" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="85" y="70" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">Hombro (2× SG92R)</text>
+          <text x="335" y="70" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">Hombro (2× SG92R)</text>
+
+          <!-- Legs -->
+          <line x1="178" y1="168" x2="178" y2="245" stroke="#d97706" stroke-width="10" stroke-linecap="round"/>
+          <line x1="178" y1="245" x2="178" y2="320" stroke="#10b981" stroke-width="9" stroke-linecap="round"/>
+          <line x1="242" y1="168" x2="242" y2="245" stroke="#d97706" stroke-width="10" stroke-linecap="round"/>
+          <line x1="242" y1="245" x2="242" y2="320" stroke="#10b981" stroke-width="9" stroke-linecap="round"/>
+
+          <!-- Feet -->
+          <rect x="150" y="322" width="56" height="12" rx="3" fill="#334155" stroke="#94a3b8"/>
+          <rect x="214" y="322" width="56" height="12" rx="3" fill="#334155" stroke="#94a3b8"/>
+
+          <!-- Hip yaw (SG92R) -->
+          <circle cx="178" cy="164" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1"/>
+          <circle cx="242" cy="164" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1"/>
+          <!-- Hip roll/pitch, Knee, Ankle (MG996R) -->
+          <circle cx="178" cy="180" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="242" cy="180" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="178" cy="245" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="242" cy="245" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="178" cy="316" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="242" cy="316" r="8" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+
+          <!-- Callouts -->
+          <text x="95" y="184" text-anchor="middle" fill="#7dd3fc" font-size="10">Cadera R/P (MG996R)</text>
+          <text x="95" y="249" text-anchor="middle" fill="#7dd3fc" font-size="10">Rodilla (MG996R)</text>
+          <text x="95" y="319" text-anchor="middle" fill="#7dd3fc" font-size="10">Tobillo P/R (MG996R)</text>
+
+          <!-- Legend -->
+          <circle cx="60" cy="360" r="6" fill="#38bdf8"/>
+          <text x="72" y="364" fill="#cbd5e1" font-size="11">10× MG996R (±0.70–1.10 N·m)</text>
+          <circle cx="245" cy="360" r="6" fill="#f59e0b"/>
+          <text x="257" y="364" fill="#cbd5e1" font-size="11">6× SG92R/MG90S (±0.18–0.22 N·m)</text>
+        </svg>
+        <div class="caption">Masa concentrada en la base del torso para mantener el CoM por debajo de la pelvis y evitar inestabilidad de péndulo invertido.</div>
+      </div>
+
+      <!-- ESQUEMA 3: ELECTRÓNICA ESP32 + PCA9685 -->
+      <div class="svg-box">
+        <svg viewBox="0 0 420 380" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <text x="210" y="20" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Arquitectura de Control Sim-to-Real (50 Hz / 20 ms)</text>
+
+          <!-- Battery -->
+          <rect x="25" y="50" width="140" height="54" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+          <text x="95" y="73" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Batería LiPo 2S (7.4V)</text>
+          <text x="95" y="90" text-anchor="middle" fill="#94a3b8" font-size="10">UBEC 6V / 10A+ (servos)</text>
+
+          <!-- IMU -->
+          <rect x="255" y="50" width="140" height="54" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+          <text x="325" y="73" text-anchor="middle" fill="#d8b4fe" font-size="11" font-weight="700">IMU (MPU6050 / BNO085)</text>
+          <text x="325" y="90" text-anchor="middle" fill="#94a3b8" font-size="10">Quat + Gyro (I2C 400kHz)</text>
+
+          <!-- ESP32 -->
+          <rect x="115" y="145" width="190" height="72" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+          <text x="210" y="170" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">ESP32-S3 (Control 50 Hz)</text>
+          <text x="210" y="188" text-anchor="middle" fill="#7dd3fc" font-size="10">CPG + Red PPO Residual (MLP)</text>
+          <text x="210" y="204" text-anchor="middle" fill="#94a3b8" font-size="9.5">Lazo &lt; 20 ms (validado en Stage 12)</text>
+
+          <!-- PCA9685 -->
+          <rect x="100" y="252" width="220" height="44" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="210" y="271" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">1× PCA9685 (16 Canales PWM)</text>
+          <text x="210" y="287" text-anchor="middle" fill="#94a3b8" font-size="10">I2C desde ESP32 · Potencia 6V directa</text>
+
+          <!-- Outputs -->
+          <rect x="30" y="322" width="165" height="40" rx="6" fill="#0c4a6e" stroke="#38bdf8"/>
+          <text x="112" y="340" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="700">CH 0–9: 10× MG996R</text>
+          <text x="112" y="354" text-anchor="middle" fill="#bae6fd" font-size="9.5">Piernas (carga principal)</text>
+
+          <rect x="225" y="322" width="165" height="40" rx="6" fill="#78350f" stroke="#f59e0b"/>
+          <text x="307" y="340" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="700">CH 10–15: 6× SG92R/MG90S</text>
+          <text x="307" y="354" text-anchor="middle" fill="#fde68a" font-size="9.5">Brazos + hip_yaw (bajo peso)</text>
+
+          <!-- Arrows -->
+          <line x1="95" y1="104" x2="155" y2="145" stroke="#22c55e" stroke-width="2"/>
+          <line x1="325" y1="104" x2="265" y2="145" stroke="#a855f7" stroke-width="2"/>
+          <line x1="210" y1="217" x2="210" y2="252" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="160" y1="296" x2="112" y2="322" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="260" y1="296" x2="307" y2="322" stroke="#f59e0b" stroke-width="2"/>
+        </svg>
+        <div class="caption">Los 16 GDL entran exactamente en un solo controlador PCA9685, minimizando cableado y latencia I2C.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: TABLA DEFINITIVA DE SERVOS -->
+  <section>
+    <h2>3. Selección Definitiva de Servos por Articulación (BOM)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Articulación</th>
+          <th class="num">Cant.</th>
+          <th>Servo Elegido</th>
+          <th class="num">Torque Límite</th>
+          <th class="num">Vel. Máx</th>
+          <th>Justificación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>hip_roll</code> (L/R)</td>
+          <td class="num">2</td>
+          <td><span class="badge b-blue">MG996R</span></td>
+          <td class="num">±0.70–1.10 N·m</td>
+          <td class="num">~5 rad/s</td>
+          <td>Sostiene el peso completo en apoyo simple y controla el balance lateral (<code>roll</code>).</td>
+        </tr>
+        <tr>
+          <td><code>hip_pitch</code> (L/R)</td>
+          <td class="num">2</td>
+          <td><span class="badge b-blue">MG996R</span></td>
+          <td class="num">±0.70–1.10 N·m</td>
+          <td class="num">~5 rad/s</td>
+          <td>Impulso de avance (<code>vx</code>) y soporte del torso + batería ante inclinaciones.</td>
+        </tr>
+        <tr>
+          <td><code>knee_pitch</code> (L/R)</td>
+          <td class="num">2</td>
+          <td><span class="badge b-blue">MG996R</span></td>
+          <td class="num">±0.70–1.10 N·m</td>
+          <td class="num">~5 rad/s</td>
+          <td>Mayor carga continua por postura flexionada ROBO-ONE (55° nominales).</td>
+        </tr>
+        <tr>
+          <td><code>ankle_pitch</code> / <code>ankle_roll</code> (L/R)</td>
+          <td class="num">4</td>
+          <td><span class="badge b-blue">MG996R</span></td>
+          <td class="num">±0.70–1.10 N·m</td>
+          <td class="num">~5 rad/s</td>
+          <td>Estabilización fina del centro de presión (ZMP) y absorción de impactos al pisar.</td>
+        </tr>
+        <tr>
+          <td><code>hip_yaw</code> (L/R) + rodamiento</td>
+          <td class="num">2</td>
+          <td><span class="badge b-amber">SG92R / MG90S</span></td>
+          <td class="num">±0.18–0.22 N·m</td>
+          <td class="num">~7 rad/s</td>
+          <td>El rodamiento absorbe la carga axial; el servo solo gira la pierna en guiñada (bajo par).</td>
+        </tr>
+        <tr>
+          <td><code>shoulder_pitch</code> / <code>shoulder_roll</code> (L/R)</td>
+          <td class="num">4</td>
+          <td><span class="badge b-amber">SG92R / MG90S</span></td>
+          <td class="num">±0.18–0.22 N·m</td>
+          <td class="num">~7 rad/s</td>
+          <td>Consumo real de 0.036 N·m pico; ahorra ~220 g arriba respecto a MG996R y resiste golpes.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECCIÓN 4: EVOLUCIÓN DE ETAPAS -->
+  <section>
+    <h2>4. Resumen de Evolución de Etapas y Resultados Clave (MuJoCo + PPO)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Etapa</th>
+          <th>Configuración</th>
+          <th class="num">Supervivencia</th>
+          <th class="num">vx (m/s)</th>
+          <th class="num">|Roll| máx</th>
+          <th class="num">Torque RMS</th>
+          <th class="num">Sat %</th>
+          <th>Hito logrado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Stage 3d</strong></td>
+          <td>10 GDL, 1.20 kg, <code>kp=12</code></td>
+          <td class="num">500/500</td>
+          <td class="num">0.123</td>
+          <td class="num">4.75°</td>
+          <td class="num">0.345 N·m</td>
+          <td class="num">4.4%</td>
+          <td>Primera caminata estable sin fase de vuelo (0.0%).</td>
+        </tr>
+        <tr>
+          <td><strong>Stage 10</strong></td>
+          <td>10 GDL, 1.20 kg, <code>kp=8.4, kv=0.55</code></td>
+          <td class="num">500/500</td>
+          <td class="num">0.158</td>
+          <td class="num">1.64°</td>
+          <td class="num">0.302 N·m</td>
+          <td class="num"><span class="badge b-green">0.0%</span></td>
+          <td>Cero saturación, despeje simétrico y -51% en <code>|Δa|</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Stage 11</strong></td>
+          <td>16 GDL + torso + braceo CPG (1.79 kg)</td>
+          <td class="num">500/500</td>
+          <td class="num">0.145</td>
+          <td class="num">1.88°</td>
+          <td class="num">0.316 N·m</td>
+          <td class="num">2.8%</td>
+          <td>Caminata natural con tren superior y deriva Y = 0.000 m.</td>
+        </tr>
+        <tr>
+          <td><strong>Stage 12</strong></td>
+          <td>16 GDL + Push DR (500k)</td>
+          <td class="num"><span class="badge b-green">10/15 estrés</span></td>
+          <td class="num">0.153</td>
+          <td class="num">2.40°</td>
+          <td class="num">0.320 N·m</td>
+          <td class="num">0.78%</td>
+          <td>Supera empujones ±2 N (lat/front), fricción 0.4–1.2, IMU ±1°, latencia 20 ms.</td>
+        </tr>
+        <tr>
+          <td><strong>Stage 13</strong></td>
+          <td>16 GDL híbrido (±0.70 / ±0.18 N·m), <code>stack=3</code></td>
+          <td class="num">500/500</td>
+          <td class="num">0.010*</td>
+          <td class="num">9.62°</td>
+          <td class="num">0.353 / 0.067</td>
+          <td class="num">7.6% / 5.8%</td>
+          <td>Estable 10 s con límites estrictos; listo para continuar entrenamiento de avance.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="alert ok" style="margin-top:16px">
+      <strong>Resumen ejecutivo para hardware:</strong> Usar <strong>SG90</strong> en el bípedo es inviable en las piernas (falla por torque 5–6× insuficiente y engranajes plásticos). La combinación <strong>10× MG996R en piernas + 6× SG92R/MG90S en brazos y <code>hip_yaw</code></strong> ofrece el mejor balance de torque, peso arriba, costo y compatibilidad directa con <strong>1× PCA9685 + ESP32</strong>.
+    </div>
+  </section>
+
+  <footer>
+    Generado para el proyecto <strong>Humanoid RL — Robots2027</strong> (<code>github.com/etronic85/humanoid_rl</code>)
+  </footer>
+</div>
+</body>
+</html>
